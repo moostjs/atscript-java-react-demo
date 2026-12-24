@@ -1,0 +1,29 @@
+name: build
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions: { contents: read }
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        tool: [gradle, maven]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      # (no Node: the build fetches it)
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17, cache: "${{ matrix.tool }}" }
+      - if: matrix.tool == 'gradle'
+        run: ./gradlew build
+      - if: matrix.tool == 'maven'
+        run: ./mvnw -B -ntp verify

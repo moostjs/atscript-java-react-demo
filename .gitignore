@@ -1,0 +1,9 @@
+.gradle/
+.idea/
+.node/
+.vscode/
+*.iml
+build/
+node_modules/
+target/
+teahouse.db*

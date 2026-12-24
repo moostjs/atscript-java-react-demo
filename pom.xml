@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same as build.gradle.kts: use the one you like, and delete the other. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.1</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.example</groupId>
+  <artifactId>teahouse</artifactId>
+  <version>1.0.0</version>
+
+  <properties>
+    <java.version>17</java.version>
+    <atscript.version>0.1.2</atscript.version>
+  </properties>
+
+  <dependencies>
+    <!-- users who sign in; brings the tables and the workflows with it -->
+    <dependency>
+      <groupId>dev.atscript</groupId>
+      <artifactId>atscript-auth-spring-boot-starter</artifactId>
+      <version>${atscript.version}</version>
+    </dependency>
+    <!-- roles -->
+    <dependency>
+      <groupId>dev.atscript</groupId>
+      <artifactId>atscript-arbac-spring-boot-starter</artifactId>
+      <version>${atscript.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+    </dependency>
+    <!-- the API at /swagger-ui.html -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>3.3.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
+      <version>3.55.0.0</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Node, for the Atscript tools and the web page: fetched into .node/, nothing has to be installed -->
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>2.0.2</version>
+        <configuration>
+          <nodeVersion>v24.24.0</nodeVersion>
+          <installDirectory>${project.basedir}/.node</installDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>fetch-node</id>
+            <phase>initialize</phase>
+            <goals><goal>install-node-and-npm</goal></goals>
+          </execution>
+          <execution>
+            <id>fetch-tools</id>
+            <phase>initialize</phase>
+            <goals><goal>npm</goal></goals>
+          </execution>
+          <!-- web/ is built into the jar, and served by Spring Boot -->
+          <execution>
+            <id>web-page</id>
+            <phase>process-resources</phase>
+            <goals><goal>npm</goal></goals>
+            <configuration>
+              <arguments>run build</arguments>
+              <environmentVariables><WEB_OUT>${project.build.outputDirectory}/static</WEB_OUT></environmentVariables>
+            </configuration>
+          </execution>
+          <!-- creates teahouse.db, and changes it after a change of the models -->
+          <execution>
+            <id>sync-database</id>
+            <phase>process-classes</phase>
+            <goals><goal>npx</goal></goals>
+            <configuration><arguments>asc db sync --yes</arguments></configuration>
+          </execution>
+          <!-- the tests have a database of their own -->
+          <execution>
+            <id>sync-test-database</id>
+            <phase>process-test-classes</phase>
+            <goals><goal>npx</goal></goals>
+            <configuration>
+              <arguments>asc db sync --yes</arguments>
+              <environmentVariables><TEAHOUSE_DB>${project.build.directory}/test.db</TEAHOUSE_DB></environmentVariables>
+            </configuration>
+          </execution>
+          <!-- mvnw frontend:npm@web: shows changes of the web page at once, at http://localhost:5173 -->
+          <execution>
+            <id>web</id>
+            <phase>none</phase>
+            <goals><goal>npm</goal></goals>
+            <configuration><arguments>run dev</arguments></configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- src/main/atscript/*.as become records in com.example.teahouse.models -->
+      <plugin>
+        <groupId>dev.atscript</groupId>
+        <artifactId>atscript-maven-plugin</artifactId>
+        <version>${atscript.version}</version>
+        <configuration>
+          <packageName>com.example.teahouse.models</packageName>
+          <node>${project.basedir}/.node/node/node</node>
+        </configuration>
+        <executions>
+          <execution>
+            <goals><goal>generate</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <environmentVariables><TEAHOUSE_DB>${project.build.directory}/test.db</TEAHOUSE_DB></environmentVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
