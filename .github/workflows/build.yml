@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v7
       # (no Node: the build fetches it)
       - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: 17, cache: "${{ matrix.tool }}" }
+        with: { distribution: corretto, java-version: 17, cache: "${{ matrix.tool }}" }
       - if: matrix.tool == 'gradle'
         run: ./gradlew build
       - if: matrix.tool == 'maven'
