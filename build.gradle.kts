@@ -4,7 +4,7 @@ import com.github.gradle.node.npm.task.NpxTask
 plugins {
   java
   id("org.springframework.boot") version "4.2.1"
-  id("dev.atscript") version "0.1.3"
+  id("dev.atscript") version "0.1.4"
   id("com.github.node-gradle.node") version "7.1.0"
 }
 
@@ -15,9 +15,9 @@ tasks.withType<JavaCompile> { options.release = 17 }
 dependencies {
   implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
   // users who sign in; brings the tables and the workflows with it
-  implementation("dev.atscript:atscript-auth-spring-boot-starter:0.1.3")
+  implementation("dev.atscript:atscript-auth-spring-boot-starter:0.1.4")
   // roles
-  implementation("dev.atscript:atscript-arbac-spring-boot-starter:0.1.3")
+  implementation("dev.atscript:atscript-arbac-spring-boot-starter:0.1.4")
   implementation("org.springframework.boot:spring-boot-starter-jdbc")
   // the API at /swagger-ui.html
   implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
